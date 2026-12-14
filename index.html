@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Kỹ Năng Sống AI - Tư Vấn An Toàn Học Đường</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F0F9FF;
+            background-image: radial-gradient(#BAE6FD 1.3px, transparent 1.3px);
+            background-size: 22px 22px;
+            color: #0F172A;
+            -webkit-font-smoothing: antialiased;
+        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 3D Tactile Box & Button System */
+        .box-3d {
+            background-color: #FFFFFF;
+            border: 2px solid #0F172A;
+            border-bottom-width: 7px;
+            box-shadow: 0 12px 26px -8px rgba(14, 165, 233, 0.18);
+        }
+        .box-3d-sos {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            border: 2px solid #020617;
+            border-bottom-width: 6px;
+        }
+        .bubble-3d-ai {
+            background-color: #FFFFFF;
+            border: 2px solid #0F172A;
+            border-bottom-width: 5px;
+            box-shadow: 0 8px 16px -6px rgba(14, 165, 233, 0.14);
+        }
+        .bubble-3d-user {
+            background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
+            color: #FFFFFF;
+            border: 2px solid #0F172A;
+            border-bottom-width: 5px;
+            box-shadow: 0 8px 16px -6px rgba(2, 132, 199, 0.3);
+        }
+        .btn-3d {
+            border: 2px solid #0F172A;
+            border-bottom-width: 5px;
+            transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), border-bottom-width 0.1s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.15s ease;
+        }
+        .btn-3d:hover:not(:disabled) {
+            transform: translateY(-1px);
+            border-bottom-width: 6px;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+        .btn-3d:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .btn-3d-sunny {
+            background-color: #FACC15;
+            color: #0F172A;
+            border: 2px solid #0F172A;
+            border-bottom-width: 5px;
+        }
+        .btn-3d-sunny:hover:not(:disabled) { background-color: #FDE047; }
+        .btn-3d-sky {
+            background-color: #0EA5E9;
+            color: #FFFFFF;
+            border: 2px solid #0F172A;
+            border-bottom-width: 5px;
+        }
+        .btn-3d-sky:hover:not(:disabled) { background-color: #0284C7; }
+        .btn-3d-white {
+            background-color: #FFFFFF;
+            color: #0F172A;
+            border: 2px solid #0F172A;
+            border-bottom-width: 5px;
+        }
+        .btn-3d-white:hover:not(:disabled) { background-color: #F0F9FF; }
+
+        .input-3d {
+            background-color: #F8FAFC;
+            border: 2px solid #94A3B8;
+            border-top-width: 4px;
+            box-shadow: inset 0 3px 6px rgba(15, 23, 42, 0.07);
+            transition: all 0.15s ease;
+        }
+        .input-3d:focus-within {
+            background-color: #FFFFFF;
+            border-color: #0EA5E9;
+            box-shadow: inset 0 2px 4px rgba(14, 165, 233, 0.12), 0 0 0 3px rgba(250, 204, 21, 0.45);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .msg-anim { animation: fadeUp 0.25s ease-out forwards; }
+    </style>
+</head>
+<body class="flex flex-col h-screen h-[100dvh] font-sans overflow-hidden">
+    <audio id="tts-audio" hidden></audio>
+
+    <!-- Toast Notification 3D -->
+    <div id="toast-box" class="fixed top-16 right-4 z-50 hidden max-w-xs">
+        <div class="btn-3d-sunny px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold flex items-center gap-2">
+            <span id="toast-icon">✅</span>
+            <span id="toast-msg">Thông báo</span>
+        </div>
+    </div>
+
+    <!-- Header 3D Tươi sáng cho THPT -->
+    <header class="bg-gradient-to-r from-sky-500 via-cyan-500 to-teal-500 text-white px-3 md:px-6 py-2.5 border-b-4 border-slate-900 shadow-md shrink-0 z-20">
+        <div class="max-w-6xl mx-auto flex justify-between items-center gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-yellow-400 border-2 border-slate-900 border-b-4 flex items-center justify-center text-lg shadow-sm shrink-0">
+                    🛡️
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm md:text-base font-black tracking-tight uppercase leading-tight truncate text-white drop-shadow-xs">Kỹ Năng Sống AI</h1>
+                    <p class="text-[10px] md:text-xs text-yellow-200 font-bold tracking-wide truncate">An toàn học đường • THPT</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="btn-stats" type="button" class="btn-3d btn-3d-white px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+                    <span>📊</span>
+                    <span class="hidden sm:inline">Thống kê</span>
+                </button>
+                <button id="btn-config" type="button" class="btn-3d btn-3d-sunny px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5" title="Cài đặt link Apps Script & Giọng đọc">
+                    <span id="api-dot" class="w-2.5 h-2.5 rounded-full bg-slate-900 shrink-0"></span>
+                    <span id="api-label" class="hidden sm:inline">Chưa gắn link</span>
+                    <span class="sm:hidden">Cài đặt</span>
+                </button>
+                <button id="btn-clear-chat" type="button" class="btn-3d btn-3d-white w-9 h-9 rounded-xl flex items-center justify-center text-sm" title="Làm mới cuộc trò chuyện">
+                    🗑️
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 overflow-hidden w-full max-w-6xl mx-auto md:p-4 lg:p-5 flex gap-4 lg:gap-5">
+
+        <!-- Desktop 3D Sidebar -->
+        <aside class="hidden md:flex flex-col w-80 box-3d rounded-[1.75rem] p-4 gap-3 shrink-0 overflow-hidden">
+            <div class="flex items-center justify-between border-b-2 border-sky-100 pb-2.5">
+                <span class="font-black text-xs uppercase tracking-wider text-sky-900 flex items-center gap-2">
+                    <span>🧭</span> Tình huống phổ biến
+                </span>
+                <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">5 mẫu</span>
+            </div>
+
+            <div class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+                <button type="button" class="scenario-btn btn-3d w-full text-left p-3 rounded-2xl bg-cyan-50 hover:bg-cyan-100 text-slate-900 text-sm font-bold flex items-center gap-2.5" data-text="Mình chuẩn bị đi tắm biển, cần lưu ý những gì để đảm bảo an toàn?">
+                    <span class="w-8 h-8 rounded-xl bg-cyan-400 border-2 border-slate-900 flex items-center justify-center text-base shrink-0">🏖️</span>
+                    <span>An toàn khi tắm biển</span>
+                </button>
+                <button type="button" class="scenario-btn btn-3d w-full text-left p-3 rounded-2xl bg-orange-50 hover:bg-orange-100 text-slate-900 text-sm font-bold flex items-center gap-2.5" data-text="Mình bị bạn bắt nạt và nói xấu trên Facebook, mình nên làm gì?">
+                    <span class="w-8 h-8 rounded-xl bg-orange-400 border-2 border-slate-900 flex items-center justify-center text-base shrink-0">📱</span>
+                    <span>Bắt nạt mạng xã hội</span>
+                </button>
+                <button type="button" class="scenario-btn btn-3d w-full text-left p-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-slate-900 text-sm font-bold flex items-center gap-2.5" data-text="Nếu thấy người đang bị đuối nước thì mình phải xử lý và sơ cứu thế nào cho đúng?">
+                    <span class="w-8 h-8 rounded-xl bg-rose-400 border-2 border-slate-900 flex items-center justify-center text-base shrink-0">🛟</span>
+                    <span>Xử lý khi thấy đuối nước</span>
+                </button>
+                <button type="button" class="scenario-btn btn-3d w-full text-left p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-slate-900 text-sm font-bold flex items-center gap-2.5" data-text="Mình đang cảm thấy rất áp lực và căng thẳng vì chuyện học tập, thi cử.">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-400 border-2 border-slate-900 flex items-center justify-center text-base shrink-0">🧠</span>
+                    <span>Áp lực & căng thẳng</span>
+                </button>
+                <button type="button" class="scenario-btn btn-3d w-full text-left p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-slate-900 text-sm font-bold flex items-center gap-2.5" data-text="Mình lỡ bấm vào đường link lạ gửi qua tin nhắn thì phải làm sao để bảo vệ tài khoản?">
+                    <span class="w-8 h-8 rounded-xl bg-amber-400 border-2 border-slate-900 flex items-center justify-center text-base shrink-0">🔗</span>
+                    <span>Lỡ bấm vào link lạ</span>
+                </button>
+            </div>
+
+            <!-- 3D SOS Card -->
+            <div class="box-3d-sos rounded-2xl p-3.5 text-white space-y-2 shrink-0">
+                <div class="text-[11px] font-black tracking-wider text-yellow-300 uppercase flex items-center gap-1.5">
+                    <span>🆘</span> Đường dây khẩn cấp 24/7
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs font-extrabold">
+                    <div class="bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-xl flex justify-between"><span class="text-cyan-300">111</span><span class="font-medium text-slate-200">Trẻ em</span></div>
+                    <div class="bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-xl flex justify-between"><span class="text-amber-300">113</span><span class="font-medium text-slate-200">Công an</span></div>
+                    <div class="bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-xl flex justify-between"><span class="text-rose-300">114</span><span class="font-medium text-slate-200">Cứu nạn</span></div>
+                    <div class="bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-xl flex justify-between"><span class="text-emerald-300">115</span><span class="font-medium text-slate-200">Cấp cứu</span></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Chat Panel -->
+        <main class="flex-1 flex flex-col min-w-0 md:box-3d md:rounded-[1.75rem] overflow-hidden bg-slate-50/90 md:bg-white">
+            <!-- Desktop Window Bar -->
+            <div class="hidden md:flex items-center justify-between px-5 py-3 bg-slate-900 text-white border-b-2 border-slate-900 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-rose-400 border border-white/30"></span>
+                    <span class="w-3 h-3 rounded-full bg-yellow-400 border border-white/30"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-400 border border-white/30"></span>
+                </div>
+                <span class="text-[11px] font-black uppercase tracking-widest text-cyan-300">Phòng Tư Vấn Kỹ Năng Sống 3D</span>
+            </div>
+
+            <!-- Mobile Quick Bar -->
+            <div class="md:hidden bg-white border-b-2 border-slate-900/15 px-3 py-2 space-y-2 shrink-0">
+                <div class="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                    <button type="button" class="scenario-btn btn-3d flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-cyan-50 text-slate-900" data-text="Mình chuẩn bị đi tắm biển, cần lưu ý những gì để đảm bảo an toàn?">🏖️ Tắm biển</button>
+                    <button type="button" class="scenario-btn btn-3d flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-orange-50 text-slate-900" data-text="Mình bị bạn bắt nạt và nói xấu trên Facebook, mình nên làm gì?">📱 Mạng xã hội</button>
+                    <button type="button" class="scenario-btn btn-3d flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-rose-50 text-slate-900" data-text="Nếu thấy người đang bị đuối nước thì mình phải xử lý và sơ cứu thế nào cho đúng?">🛟 Đuối nước</button>
+                    <button type="button" class="scenario-btn btn-3d flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-slate-900" data-text="Mình đang cảm thấy rất áp lực và căng thẳng vì chuyện học tập, thi cử.">🧠 Căng thẳng</button>
+                    <button type="button" class="scenario-btn btn-3d flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-50 text-slate-900" data-text="Mình lỡ bấm vào đường link lạ gửi qua tin nhắn thì phải làm sao để bảo vệ tài khoản?">🔗 Link lạ</button>
+                </div>
+                <div class="flex items-center justify-between text-[11px] font-extrabold bg-slate-900 text-white px-3 py-1.5 rounded-xl">
+                    <span class="text-yellow-300">🆘 SOS:</span>
+                    <span>111 Trẻ em</span>
+                    <span>•</span>
+                    <span>113 CA</span>
+                    <span>•</span>
+                    <span>114 Cứu nạn</span>
+                    <span>•</span>
+                    <span>115 Y tế</span>
+                </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="chat-scroll" class="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 space-y-4 bg-sky-50/50">
+                <div id="messages-list" class="max-w-3xl mx-auto space-y-4"></div>
+
+                <div id="typing-indicator" class="hidden max-w-3xl mx-auto flex justify-start">
+                    <div class="bubble-3d-ai px-4 py-3 rounded-2xl rounded-tl-none flex items-center gap-2.5">
+                        <span class="w-4 h-4 border-2 border-sky-200 border-t-sky-600 rounded-full animate-spin"></span>
+                        <span id="typing-text" class="text-xs font-extrabold text-slate-800">Đang phân tích kỹ năng sống... (0s)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky 3D Input Dock -->
+            <div class="p-3 md:p-4 bg-white border-t-2 border-slate-900/15 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <div class="max-w-3xl mx-auto flex gap-2 items-end">
+                    <button id="btn-mic" type="button" class="btn-3d btn-3d-white w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0" title="Nói tiếng Việt">
+                        🎤
+                    </button>
+                    <div class="flex-1 input-3d rounded-2xl px-3.5 py-2 flex items-center">
+                        <textarea id="chat-input" rows="1" maxlength="1200" placeholder="Kể tình huống bạn đang gặp để mình hỗ trợ..." class="w-full bg-transparent border-none outline-none text-sm md:text-[15px] font-medium max-h-24 resize-none text-slate-900"></textarea>
+                    </div>
+                    <button id="btn-send" type="button" class="btn-3d btn-3d-sunny w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-black shrink-0" title="Gửi">
+                        ➤
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Thống kê 3D -->
+    <div id="stats-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="box-3d rounded-[1.75rem] max-w-lg w-full p-5 md:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base md:text-lg font-black text-slate-900 flex items-center gap-2">
+                    <span>📊</span> Thống kê Kỹ năng sống (Thời gian thực)
+                </h2>
+                <button id="btn-close-stats" type="button" class="btn-3d btn-3d-white w-9 h-9 rounded-xl font-black text-sm">✕</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="p-3 rounded-2xl bg-sky-50 border-2 border-slate-900 border-b-4">
+                    <div id="stat-total" class="text-xl font-black text-sky-700">--</div>
+                    <div class="text-[11px] font-extrabold text-slate-700">Tổng lượt hỏi</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-rose-50 border-2 border-slate-900 border-b-4">
+                    <div id="stat-high-risk" class="text-xl font-black text-rose-600">--</div>
+                    <div class="text-[11px] font-extrabold text-slate-700">Rủi ro Cao</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-50 border-2 border-slate-900 border-b-4">
+                    <div id="stat-top-cat" class="text-xs font-black text-amber-900 truncate mt-1.5">--</div>
+                    <div class="text-[11px] font-extrabold text-slate-700 mt-1">Chủ đề chính</div>
+                </div>
+            </div>
+            <div class="relative h-56 bg-white rounded-2xl p-3 border-2 border-slate-900 border-b-4">
+                <canvas id="lifeSkillChart"></canvas>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-600">
+                <span id="stat-sync-time" class="truncate">Chưa đồng bộ từ Google Sheet</span>
+                <button id="btn-sync-stats" type="button" class="btn-3d btn-3d-sky px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0">🔄 Làm mới</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cài đặt Link Apps Script & Giọng đọc 3D -->
+    <div id="config-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="box-3d rounded-[1.75rem] max-w-md w-full p-5 md:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-black text-slate-900">⚙️ Cài đặt hệ thống & Giọng đọc</h2>
+                <button id="btn-close-config" type="button" class="btn-3d btn-3d-white w-9 h-9 rounded-xl font-black text-sm">✕</button>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="text-xs font-extrabold text-slate-800 block">Link Web App Google Apps Script (/exec):</label>
+                <input id="input-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full input-3d px-3.5 py-2.5 rounded-xl text-xs font-medium outline-none">
+                <p class="text-[11px] text-slate-500 font-medium">Khi gắn link `/exec`, hệ thống tự dùng giọng <strong>Gemini AI TTS</strong> chuẩn và lùi về giọng trình duyệt nếu mất mạng.</p>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-200">
+                <label class="text-xs font-extrabold text-slate-800 block">🔊 Giọng đọc dự phòng (khi không có mạng/API):</label>
+                <select id="select-voice" class="w-full input-3d px-3 py-2 rounded-xl text-xs font-bold text-slate-800 outline-none"></select>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <span class="text-xs font-bold text-slate-600">Tốc độ đọc dự phòng:</span>
+                    <div class="flex gap-1.5">
+                        <button type="button" data-rate="0.88" class="rate-btn btn-3d btn-3d-white px-2.5 py-1 rounded-lg text-xs font-extrabold">Chậm</button>
+                        <button type="button" data-rate="0.96" class="rate-btn btn-3d btn-3d-sunny px-2.5 py-1 rounded-lg text-xs font-extrabold">Chuẩn</button>
+                        <button type="button" data-rate="1.08" class="rate-btn btn-3d btn-3d-white px-2.5 py-1 rounded-lg text-xs font-extrabold">Nhanh</button>
+                    </div>
+                </div>
+                <button id="btn-test-voice" type="button" class="btn-3d btn-3d-white w-full py-2 rounded-xl text-xs font-extrabold">🎧 Nghe thử giọng đọc</button>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-1">
+                <button id="btn-save-config" type="button" class="btn-3d btn-3d-sunny px-4 py-2 rounded-xl text-xs font-black">Lưu cài đặt</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gắn link /exec từ Google Sheet Kỹ năng sống mới của bạn vào đây trước khi đẩy lên GitHub:
+        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxvZYjUDx4bqM_NCqQe3yEewyYmqZpEnQDZ5YG3wOcC-UsC6Qcv379EigQ2K580kt6WYQ/exec";
+        const URL_STORAGE_KEY = "kns_ai_gas_url_v1";
+        const CHAT_STORAGE_KEY = "kns_ai_messages_v1";
+        const VOICE_RATE_KEY = "kns_ai_voice_rate_v1";
+        const VOICE_NAME_KEY = "kns_ai_voice_name_v1";
+        const CHART_CATEGORIES = ["An toàn thể chất", "An toàn mạng", "Sơ cứu & Khẩn cấp", "Tâm lý & Học đường", "Khác"];
+
+        const ttsAudio = document.getElementById('tts-audio');
+        const messagesList = document.getElementById('messages-list');
+        const chatScroll = document.getElementById('chat-scroll');
+        const chatInput = document.getElementById('chat-input');
+        const btnSend = document.getElementById('btn-send');
+        const btnMic = document.getElementById('btn-mic');
+        const btnClearChat = document.getElementById('btn-clear-chat');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const typingText = document.getElementById('typing-text');
+
+        const apiDot = document.getElementById('api-dot');
+        const apiLabel = document.getElementById('api-label');
+
+        const statsModal = document.getElementById('stats-modal');
+        const btnStats = document.getElementById('btn-stats');
+        const btnCloseStats = document.getElementById('btn-close-stats');
+        const btnSyncStats = document.getElementById('btn-sync-stats');
+        const statTotal = document.getElementById('stat-total');
+        const statHighRisk = document.getElementById('stat-high-risk');
+        const statTopCat = document.getElementById('stat-top-cat');
+        const statSyncTime = document.getElementById('stat-sync-time');
+
+        const configModal = document.getElementById('config-modal');
+        const btnConfig = document.getElementById('btn-config');
+        const btnCloseConfig = document.getElementById('btn-close-config');
+        const btnSaveConfig = document.getElementById('btn-save-config');
+        const inputGasUrl = document.getElementById('input-gas-url');
+        const selectVoice = document.getElementById('select-voice');
+        const btnTestVoice = document.getElementById('btn-test-voice');
+
+        const toastBox = document.getElementById('toast-box');
+        const toastMsg = document.getElementById('toast-msg');
+        const toastIcon = document.getElementById('toast-icon');
+
+        let toastTimer = null;
+        let typingTimer = null;
+        let isLoading = false;
+        let speakingMsgId = null;
+        let loadingSpeakMsgId = null;
+        let speechQueueCancelled = false;
+        const ttsAudioCache = new Map();
+
+        let speechRate = (() => {
+            try { return Number(localStorage.getItem(VOICE_RATE_KEY)) || 0.96; } catch (e) { return 0.96; }
+        })();
+        let preferredVoiceName = (() => {
+            try { return localStorage.getItem(VOICE_NAME_KEY) || ""; } catch (e) { return ""; }
+        })();
+
+        function getGasUrl() {
+            if (DEFAULT_GAS_URL && DEFAULT_GAS_URL.trim()) return DEFAULT_GAS_URL.trim();
+            try { return (localStorage.getItem(URL_STORAGE_KEY) || "").trim(); } catch (e) { return ""; }
+        }
+
+        function showToast(msg, icon = '✅') {
+            toastMsg.textContent = msg;
+            toastIcon.textContent = icon;
+            toastBox.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastBox.classList.add('hidden'), 3200);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        const WELCOME_MSG = {
+            id: 'welcome',
+            role: 'ai',
+            plainText: 'Chào bạn! Mình là Chuyên gia AI về Kỹ năng sống. Bạn đang gặp tình huống nào hoặc cần mình tư vấn điều gì không? 😊'
+        };
+
+        let messages = (() => {
+            try {
+                const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                return Array.isArray(parsed) && parsed.length ? parsed : [WELCOME_MSG];
+            } catch (e) {
+                return [WELCOME_MSG];
+            }
+        })();
+
+        function saveMessages() {
+            try { localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages.slice(-20))); } catch (e) {}
+        }
+
+        // Chuyển dữ liệu PCM Base64 từ Gemini TTS thành file WAV phát được trên mọi trình duyệt
+        function pcmToWavBlob(pcmDataB64, sampleRate = 24000) {
+            try {
+                const byteCharacters = atob(pcmDataB64);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                const pcmData = new Int16Array(new Uint8Array(byteNumbers).buffer);
+                const buffer = new ArrayBuffer(44 + pcmData.length * 2);
+                const view = new DataView(buffer);
+                const writeString = (o, s) => {
+                    for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i));
+                };
+                writeString(0, 'RIFF');
+                view.setUint32(4, 36 + pcmData.length * 2, true);
+                writeString(8, 'WAVE');
+                writeString(12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true);
+                view.setUint16(22, 1, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * 2, true);
+                view.setUint16(32, 2, true);
+                view.setUint16(34, 16, true);
+                writeString(36, 'data');
+                view.setUint32(40, pcmData.length * 2, true);
+                let offset = 44;
+                for (let i = 0; i < pcmData.length; i++) {
+                    view.setInt16(offset, pcmData[i], true);
+                    offset += 2;
+                }
+                return new Blob([buffer], { type: 'audio/wav' });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function base64ToBlob(b64, mimeType) {
+            const byteCharacters = atob(b64);
+            const byteArrays = new Uint8Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteArrays[i] = byteCharacters.charCodeAt(i);
+            }
+            return new Blob([byteArrays], { type: mimeType || 'audio/wav' });
+        }
+
+        // Bộ đọc dự phòng của trình duyệt (SpeechSynthesis)
+        function getRankedVietnameseVoices() {
+            if (!('speechSynthesis' in window)) return [];
+            const all = window.speechSynthesis.getVoices() || [];
+            const viVoices = all.filter(v => (v.lang || '').toLowerCase().startsWith('vi'));
+
+            const scoreVoice = (v) => {
+                const name = (v.name || '').toLowerCase();
+                let score = 0;
+                if (name.includes('natural')) score += 50;
+                if (name.includes('online')) score += 40;
+                if (name.includes('hoaimy') || name.includes('namminh')) score += 35;
+                if (name.includes('google')) score += 30;
+                if (name.includes('linh')) score += 25;
+                if (!v.localService) score += 10;
+                return score;
+            };
+
+            return viVoices.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+        }
+
+        function populateVoiceSelect() {
+            if (!selectVoice) return;
+            const voices = getRankedVietnameseVoices();
+            if (!voices.length) {
+                selectVoice.innerHTML = '<option value="">Mặc định của trình duyệt</option>';
+                return;
+            }
+            selectVoice.innerHTML = voices.map(v => `
+                <option value="${escapeHtml(v.name)}" ${v.name === preferredVoiceName ? 'selected' : ''}>
+                    ${escapeHtml(v.name)} (${escapeHtml(v.lang)})
+                </option>
+            `).join('');
+            if (!preferredVoiceName && voices[0]) {
+                preferredVoiceName = voices[0].name;
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            populateVoiceSelect();
+            window.speechSynthesis.onvoiceschanged = populateVoiceSelect;
+        }
+
+        function pickBestVietnameseVoice() {
+            const voices = getRankedVietnameseVoices();
+            if (!voices.length) return null;
+            if (preferredVoiceName) {
+                const exact = voices.find(v => v.name === preferredVoiceName);
+                if (exact) return exact;
+            }
+            return voices[0];
+        }
+
+        function cleanTextForSpeech(raw) {
+            return String(raw || '')
+                .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+                .replace(/[*_`#<>]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function splitIntoSpeechChunks(text) {
+            const clean = cleanTextForSpeech(text);
+            if (!clean) return [];
+            const parts = clean.split(/(?<=[.!?])\s+|\n+/);
+            const chunks = [];
+            let current = '';
+            for (const p of parts) {
+                if ((current + ' ' + p).length > 160) {
+                    if (current) chunks.push(current.trim());
+                    current = p;
+                } else {
+                    current = current ? `${current} ${p}` : p;
+                }
+            }
+            if (current) chunks.push(current.trim());
+            return chunks;
+        }
+
+        function speakBrowserFallback(text, onDone) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Trình duyệt chưa hỗ trợ đọc giọng nói!', 'ℹ️');
+                if (onDone) onDone();
+                return;
+            }
+            window.speechSynthesis.cancel();
+            speechQueueCancelled = false;
+
+            const chunks = splitIntoSpeechChunks(text);
+            if (!chunks.length) {
+                if (onDone) onDone();
+                return;
+            }
+
+            const voice = pickBestVietnameseVoice();
+            let idx = 0;
+
+            const speakNext = () => {
+                if (speechQueueCancelled || idx >= chunks.length) {
+                    if (onDone) onDone();
+                    return;
+                }
+                const utter = new SpeechSynthesisUtterance(chunks[idx]);
+                utter.lang = 'vi-VN';
+                if (voice) utter.voice = voice;
+                utter.rate = speechRate;
+                utter.pitch = 1.0;
+
+                utter.onend = () => { idx++; speakNext(); };
+                utter.onerror = () => { if (onDone) onDone(); };
+                window.speechSynthesis.speak(utter);
+            };
+
+            speakNext();
+        }
+
+        function stopAllSpeech() {
+            speechQueueCancelled = true;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (ttsAudio) {
+                ttsAudio.pause();
+                ttsAudio.currentTime = 0;
+            }
+            speakingMsgId = null;
+            loadingSpeakMsgId = null;
+        }
+
+        function buildSpeakableText(msg) {
+            if (msg.plainText) return msg.plainText;
+            const d = msg.structured || {};
+            return [
+                `Tóm tắt tình huống. ${d.summary || ''}.`,
+                `Mức độ rủi ro: ${d.riskLevel || ''}.`,
+                `Hướng dẫn hành động. ${d.steps || ''}.`,
+                `Những điều không nên làm. ${d.dontDo || ''}.`,
+                `Giải thích ngắn. ${d.explanation || ''}.`,
+                `Bài học kỹ năng sống. ${d.lesson || ''}.`
+            ].join(' ');
+        }
+
+        async function playAudioBlobUrl(blobUrl, msgId) {
+            ttsAudio.src = blobUrl;
+            speakingMsgId = msgId;
+            loadingSpeakMsgId = null;
+            renderMessages();
+            ttsAudio.onended = () => {
+                speakingMsgId = null;
+                renderMessages();
+            };
+            ttsAudio.onerror = () => {
+                speakingMsgId = null;
+                renderMessages();
+            };
+            await ttsAudio.play();
+        }
+
+        async function toggleSpeak(msgId) {
+            if (speakingMsgId === msgId || loadingSpeakMsgId === msgId) {
+                stopAllSpeech();
+                renderMessages();
+                return;
+            }
+
+            stopAllSpeech();
+            const msg = messages.find(m => m.id === msgId);
+            if (!msg) return;
+
+            const cleanText = cleanTextForSpeech(buildSpeakableText(msg)).slice(0, 1800);
+            const url = getGasUrl();
+
+            // 1. Nếu đã có audio cache cho tin nhắn này -> phát ngay
+            if (ttsAudioCache.has(msgId)) {
+                try {
+                    await playAudioBlobUrl(ttsAudioCache.get(msgId), msgId);
+                    return;
+                } catch (e) {}
+            }
+
+            // 2. Nếu có link Apps Script -> ưu tiên gọi Gemini TTS qua Code.gs
+            if (url) {
+                loadingSpeakMsgId = msgId;
+                renderMessages();
+
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'tts', text: cleanText })
+                    });
+                    const raw = await res.text();
+                    const json = JSON.parse(raw);
+
+                    if (json && json.success && json.audioBase64) {
+                        const mime = String(json.mimeType || '').toLowerCase();
+                        const blob = (mime.includes('wav') || mime.includes('mp3') || mime.includes('mpeg'))
+                            ? base64ToBlob(json.audioBase64, json.mimeType)
+                            : pcmToWavBlob(json.audioBase64, 24000);
+
+                        if (blob) {
+                            const blobUrl = URL.createObjectURL(blob);
+                            ttsAudioCache.set(msgId, blobUrl);
+                            if (loadingSpeakMsgId === msgId) {
+                                await playAudioBlobUrl(blobUrl, msgId);
+                            }
+                            return;
+                        }
+                    }
+                    throw new Error(json?.error || 'TTS failed');
+                } catch (err) {
+                    // Tự động lùi về giọng đọc trình duyệt nếu Gemini TTS gặp sự cố
+                    if (loadingSpeakMsgId !== msgId) return;
+                    loadingSpeakMsgId = null;
+                    showToast('Đang dùng giọng đọc trình duyệt (dự phòng)', '🔊');
+                }
+            }
+
+            // 3. Lớp dự phòng tự động: giọng đọc trình duyệt
+            speakingMsgId = msgId;
+            renderMessages();
+            speakBrowserFallback(cleanText, () => {
+                speakingMsgId = null;
+                renderMessages();
+            });
+        }
+
+        // Chart.js Initialization
+        const chartCtx = document.getElementById('lifeSkillChart').getContext('2d');
+        const lifeSkillChart = new Chart(chartCtx, {
+            type: 'doughnut',
+            data: {
+                labels: CHART_CATEGORIES,
+                datasets: [{
+                    data: [25, 30, 15, 22, 8],
+                    backgroundColor: ['#06B6D4', '#F97316', '#F43F5E', '#10B981', '#64748B'],
+                    borderWidth: 3,
+                    borderColor: '#FFFFFF'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 11, font: { size: 11, weight: '700' } }
+                    }
+                },
+                cutout: '62%'
+            }
+        });
+
+        function applyStats(stats) {
+            if (!stats || typeof stats.total !== 'number') return;
+            statTotal.textContent = stats.total;
+            statHighRisk.textContent = stats.riskCounts?.['Cao'] ?? 0;
+
+            if (stats.total > 0 && stats.categories) {
+                const values = CHART_CATEGORIES.map(c => Number(stats.categories[c] || 0));
+                const maxVal = Math.max(...values);
+                const topIdx = values.indexOf(maxVal);
+                statTopCat.textContent = maxVal > 0 ? CHART_CATEGORIES[topIdx] : 'Đang cập nhật';
+                lifeSkillChart.data.datasets[0].data = values;
+                lifeSkillChart.update();
+            } else {
+                statTopCat.textContent = 'Chưa có dữ liệu';
+            }
+            statSyncTime.textContent = `Đồng bộ lúc ${stats.updatedAt || new Date().toLocaleTimeString('vi-VN')}`;
+        }
+
+        function riskBadgeHtml(risk) {
+            const r = String(risk || '').toLowerCase();
+            if (r.includes('cao')) {
+                return '<span class="px-3 py-1 rounded-xl text-[11px] font-black bg-rose-100 text-rose-800 border-2 border-slate-900 border-b-4">⚠️ Rủi ro: CAO</span>';
+            }
+            if (r.includes('trung')) {
+                return '<span class="px-3 py-1 rounded-xl text-[11px] font-black bg-amber-100 text-amber-900 border-2 border-slate-900 border-b-4">⚠️ Rủi ro: TRUNG BÌNH</span>';
+            }
+            return '<span class="px-3 py-1 rounded-xl text-[11px] font-black bg-emerald-100 text-emerald-800 border-2 border-slate-900 border-b-4">✅ Rủi ro: THẤP</span>';
+        }
+
+        function renderMessages() {
+            messagesList.innerHTML = messages.map((msg) => {
+                if (msg.role === 'user') {
+                    return `
+                        <div class="flex justify-end msg-anim">
+                            <div class="bubble-3d-user max-w-[88%] md:max-w-[75%] px-4 py-3 rounded-2xl rounded-tr-none text-sm md:text-[15px] font-semibold leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(msg.content)}</div>
+                        </div>
+                    `;
+                }
+
+                const isSpeaking = speakingMsgId === msg.id;
+                const isLoadingTts = loadingSpeakMsgId === msg.id;
+                let speakLabel = '🔊 Nghe tư vấn';
+                let speakClass = 'bg-sky-50 text-sky-900 hover:bg-sky-100';
+                if (isLoadingTts) {
+                    speakLabel = '⏳ Đang tạo giọng AI...';
+                    speakClass = 'bg-amber-100 text-amber-900';
+                } else if (isSpeaking) {
+                    speakLabel = '⏹️ Dừng đọc';
+                    speakClass = 'bg-rose-100 text-rose-700';
+                }
+
+                const speakBtn = `
+                    <button type="button" data-speak-id="${msg.id}" class="speak-btn btn-3d mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${speakClass}">
+                        <span>${speakLabel}</span>
+                    </button>
+                `;
+
+                if (msg.structured) {
+                    const d = msg.structured;
+                    const demoTag = msg.isDemo ? '<span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-yellow-300 text-slate-900 border-2 border-slate-900">🧪 Demo</span>' : '';
+                    return `
+                        <div class="flex justify-start msg-anim">
+                            <div class="bubble-3d-ai max-w-[95%] md:max-w-[88%] p-4 sm:p-5 rounded-2xl rounded-tl-none space-y-3 text-sm leading-relaxed">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    ${riskBadgeHtml(d.riskLevel)}
+                                    ${demoTag}
+                                </div>
+                                <div class="space-y-2.5">
+                                    <div><strong class="text-sky-700">1. 🎯 Tóm tắt tình huống:</strong><p class="mt-0.5 text-slate-800 font-medium whitespace-pre-line">${escapeHtml(d.summary)}</p></div>
+                                    <div class="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-600/40"><strong class="text-emerald-900">2. ✅ Hướng dẫn hành động:</strong><p class="mt-0.5 text-slate-800 font-medium whitespace-pre-line">${escapeHtml(d.steps)}</p></div>
+                                    <div class="p-3 rounded-xl bg-rose-50 border-2 border-rose-600/40"><strong class="text-rose-900">3. 🚫 Những điều KHÔNG nên làm:</strong><p class="mt-0.5 text-slate-800 font-medium whitespace-pre-line">${escapeHtml(d.dontDo)}</p></div>
+                                    <div><strong class="text-slate-900">4. 🧠 Giải thích ngắn:</strong><p class="mt-0.5 text-slate-800 font-medium whitespace-pre-line">${escapeHtml(d.explanation)}</p></div>
+                                    <div class="p-3 rounded-xl bg-sky-50 border-2 border-sky-600/40"><strong class="text-sky-900">5. 🌱 Bài học kỹ năng sống:</strong><p class="mt-0.5 text-slate-800 font-medium whitespace-pre-line">${escapeHtml(d.lesson)}</p></div>
+                                    <div class="text-xs font-extrabold text-slate-900 bg-yellow-200 px-3 py-2 rounded-xl border-2 border-slate-900">🆘 Nếu nguy hiểm (SOS): ${escapeHtml(d.sos || 'Gọi ngay 111 (Trẻ em), 113 (Công an), 114 (Cứu nạn), 115 (Cấp cứu).')}</div>
+                                </div>
+                                ${speakBtn}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="flex justify-start msg-anim">
+                        <div class="bubble-3d-ai max-w-[90%] md:max-w-[80%] p-4 rounded-2xl rounded-tl-none text-sm md:text-[15px] font-medium leading-relaxed">
+                            <div class="whitespace-pre-wrap break-words text-slate-800">${escapeHtml(msg.plainText)}</div>
+                            ${msg.errorAction ? `<button type="button" data-demo-query="${escapeHtml(msg.errorAction)}" class="demo-btn btn-3d btn-3d-sky mt-3 px-4 py-2 rounded-xl text-xs font-extrabold">🧪 Xem thử phản hồi mẫu (Demo)</button>` : speakBtn}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.speak-btn').forEach(btn => {
+                btn.addEventListener('click', () => toggleSpeak(btn.getAttribute('data-speak-id')));
+            });
+            document.querySelectorAll('.demo-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const q = btn.getAttribute('data-demo-query');
+                    const demo = generateDemoResponse(q);
+                    messages.push({ id: `ai_${Date.now()}`, role: 'ai', structured: demo, isDemo: true });
+                    saveMessages();
+                    renderMessages();
+                    scrollToBottom();
+                });
+            });
+        }
+
+        function scrollToBottom() {
+            chatScroll.scrollTo({ top: chatScroll.scrollHeight, behavior: 'smooth' });
+        }
+
+        function generateDemoResponse(query) {
+            const q = String(query || '').toLowerCase();
+            if (q.includes('đuối nước')) {
+                return {
+                    riskLevel: "Cao",
+                    summary: "Bạn chứng kiến tình huống có người bị đuối nước và cần hỗ trợ cứu nạn an toàn.",
+                    steps: "1. Hô hoán thật to để gọi người lớn và người xung quanh đến giúp.\n2. Tìm vật nổi (phao, can nhựa, cây gậy dài, dây) ném hoặc đưa từ bờ cho nạn nhân bám.\n3. Gọi ngay 114 hoặc 115.",
+                    dontDo: "Tuyệt đối KHÔNG tự ý nhảy xuống nước cứu nếu bạn không có kỹ năng cứu đuối chuyên nghiệp, vì dễ bị nạn nhân hoảng loạn kéo chìm theo.",
+                    explanation: "Người đang đuối nước có phản xạ bám víu rất mạnh; cứu gián tiếp từ trên bờ là nguyên tắc an toàn hàng đầu.",
+                    lesson: "Bình tĩnh quan sát, ưu tiên an toàn bản thân và tận dụng vật nổi cứu hộ gián tiếp.",
+                    sos: "114 (Cứu nạn cứu hộ), 115 (Cấp cứu y tế)."
+                };
+            }
+            if (q.includes('biển')) {
+                return {
+                    riskLevel: "Trung bình",
+                    summary: "Bạn chuẩn bị đi tắm biển và muốn biết các nguyên tắc phòng tránh tai nạn đuối nước.",
+                    steps: "1. Khởi động kỹ trước khi xuống nước 10 phút.\n2. Chỉ tắm ở khu vực có cờ an toàn và nhân viên cứu hộ.\n3. Đi cùng nhóm bạn hoặc người lớn, không bơi ra xa bờ.",
+                    dontDo: "Không tắm khi trời sắp mưa giông, sóng lớn, sau khi ăn quá no hoặc tự ý bơi vào vùng có dòng chảy xa bờ (nước lặng bất thường).",
+                    explanation: "Biển có dòng chảy xa bờ và thủy triều thay đổi nhanh, rất nguy hiểm nếu chủ quan.",
+                    lesson: "Luôn kiểm tra biển báo an toàn và trang bị kỹ năng nhận biết dòng chảy xa bờ.",
+                    sos: "114 (Cứu hộ), 115 (Y tế)."
+                };
+            }
+            return {
+                riskLevel: "Trung bình",
+                summary: `Bạn đang cần tư vấn kỹ năng sống cho tình huống: "${query.slice(0, 100)}".`,
+                steps: "1. Dừng lại hít thở sâu 30 giây để giữ bình tĩnh.\n2. Đánh giá mức độ an toàn xung quanh.\n3. Chia sẻ ngay với bố mẹ, thầy cô hoặc người lớn đáng tin cậy để được hỗ trợ.",
+                dontDo: "Không hành động bộc phát khi đang hoảng loạn hoặc im lặng chịu đựng một mình.",
+                explanation: "Sự bình tĩnh giúp bạn nhận diện đúng rủi ro và đưa ra quyết định bảo vệ bản thân tốt nhất.",
+                lesson: "Luôn đặt an toàn lên hàng đầu và biết tìm kiếm sự trợ giúp đúng lúc.",
+                sos: "111 (Bảo vệ trẻ em), 113 (Công an), 114 (Cứu nạn), 115 (Cấp cứu)."
+            };
+        }
+
+        async function checkConnection(showFeedback = false) {
+            const url = getGasUrl();
+            if (!url) {
+                apiDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-900 shrink-0';
+                apiLabel.textContent = 'Chưa gắn link';
+                return false;
+            }
+            apiDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-600 animate-pulse shrink-0';
+            apiLabel.textContent = 'Đang kết nối...';
+            try {
+                const res = await fetch(`${url}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+                const json = await res.json();
+                if (json && json.status === 'online') {
+                    apiDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0';
+                    apiLabel.textContent = 'Sheet Sẵn sàng';
+                    if (json.stats) applyStats(json.stats);
+                    if (showFeedback) showToast('Đã kết nối & đồng bộ Google Sheet!', '✅');
+                    return true;
+                }
+                throw new Error();
+            } catch (e) {
+                apiDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-600 shrink-0';
+                apiLabel.textContent = 'Lỗi kết nối';
+                if (showFeedback) showToast('Không kết nối được tới link Apps Script này.', '⚠️');
+                return false;
+            }
+        }
+
+        async function sendMessage(text) {
+            const clean = String(text || '').trim();
+            if (!clean || isLoading) return;
+
+            messages.push({ id: `u_${Date.now()}`, role: 'user', content: clean });
+            saveMessages();
+            renderMessages();
+            scrollToBottom();
+
+            const url = getGasUrl();
+            if (!url) {
+                const demo = generateDemoResponse(clean);
+                messages.push({ id: `ai_${Date.now()}`, role: 'ai', structured: demo, isDemo: true });
+                saveMessages();
+                renderMessages();
+                scrollToBottom();
+                showToast('Đang chạy chế độ Demo (chưa gắn link /exec)', '🧪');
+                return;
+            }
+
+            isLoading = true;
+            btnSend.disabled = true;
+            typingIndicator.classList.remove('hidden');
+            let sec = 0;
+            typingText.textContent = 'Đang phân tích kỹ năng sống... (0s)';
+            if (typingTimer) clearInterval(typingTimer);
+            typingTimer = setInterval(() => {
+                sec++;
+                typingText.textContent = `Đang phân tích kỹ năng sống... (${sec}s)`;
+            }, 1000);
+            scrollToBottom();
+
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ prompt: clean })
+                });
+                const raw = await res.text();
+                const json = JSON.parse(raw);
+                if (json && json.success && json.data) {
+                    messages.push({ id: `ai_${Date.now()}`, role: 'ai', structured: json.data, isDemo: false });
+                    if (json.stats) applyStats(json.stats);
+                } else {
+                    throw new Error(json?.error || 'Backend không trả về dữ liệu hợp lệ.');
+                }
+            } catch (err) {
+                messages.push({
+                    id: `err_${Date.now()}`,
+                    role: 'ai',
+                    plainText: `⚠️ Không thể kết nối tới Google Apps Script (${err.message || 'Lỗi mạng'}). Bạn có thể xem thử phản hồi mẫu bên dưới:`,
+                    errorAction: clean
+                });
+            } finally {
+                if (typingTimer) clearInterval(typingTimer);
+                typingIndicator.classList.add('hidden');
+                isLoading = false;
+                btnSend.disabled = false;
+                saveMessages();
+                renderMessages();
+                scrollToBottom();
+            }
+        }
+
+        // Event Listeners
+        btnSend.addEventListener('click', () => {
+            const txt = chatInput.value;
+            chatInput.value = '';
+            sendMessage(txt);
+        });
+
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                const txt = chatInput.value;
+                chatInput.value = '';
+                sendMessage(txt);
+            }
+        });
+
+        document.querySelectorAll('.scenario-btn').forEach(btn => {
+            btn.addEventListener('click', () => sendMessage(btn.getAttribute('data-text')));
+        });
+
+        btnClearChat.addEventListener('click', () => {
+            stopAllSpeech();
+            messages = [WELCOME_MSG];
+            saveMessages();
+            renderMessages();
+            showToast('Đã làm mới cuộc trò chuyện!', '🗑️');
+        });
+
+        // Voice Input (Web Speech API)
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'vi-VN';
+            recognition.interimResults = false;
+            let listening = false;
+
+            btnMic.addEventListener('click', () => {
+                if (listening) { recognition.stop(); return; }
+                try { recognition.start(); } catch (e) { showToast('Micro đang bận!', '🎤'); }
+            });
+            recognition.onstart = () => {
+                listening = true;
+                btnMic.className = 'btn-3d bg-rose-500 text-white w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 animate-pulse';
+                showToast('Đang lắng nghe...', '🎤');
+            };
+            recognition.onresult = (e) => {
+                chatInput.value = e.results[0][0].transcript;
+                showToast('Đã nhận giọng nói!', '✅');
+            };
+            recognition.onend = () => {
+                listening = false;
+                btnMic.className = 'btn-3d btn-3d-white w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0';
+            };
+            recognition.onerror = () => showToast('Không nghe rõ hoặc chưa cấp quyền Micro.', '⚠️');
+        } else {
+            btnMic.addEventListener('click', () => showToast('Trình duyệt chưa hỗ trợ giọng nói.', 'ℹ️'));
+        }
+
+        // Voice Settings UI
+        function updateRateButtons() {
+            document.querySelectorAll('.rate-btn').forEach(btn => {
+                const r = Number(btn.getAttribute('data-rate'));
+                btn.className = Math.abs(r - speechRate) < 0.02
+                    ? 'rate-btn btn-3d btn-3d-sunny px-2.5 py-1 rounded-lg text-xs font-extrabold'
+                    : 'rate-btn btn-3d btn-3d-white px-2.5 py-1 rounded-lg text-xs font-extrabold';
+            });
+        }
+
+        document.querySelectorAll('.rate-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                speechRate = Number(btn.getAttribute('data-rate'));
+                try { localStorage.setItem(VOICE_RATE_KEY, String(speechRate)); } catch (e) {}
+                updateRateButtons();
+            });
+        });
+
+        selectVoice.addEventListener('change', () => {
+            preferredVoiceName = selectVoice.value;
+            try { localStorage.setItem(VOICE_NAME_KEY, preferredVoiceName); } catch (e) {}
+        });
+
+        btnTestVoice.addEventListener('click', () => {
+            toggleSpeak('welcome');
+        });
+
+        // Modals
+        btnStats.addEventListener('click', () => {
+            statsModal.classList.remove('hidden');
+            checkConnection(false);
+        });
+        btnCloseStats.addEventListener('click', () => statsModal.classList.add('hidden'));
+        btnSyncStats.addEventListener('click', () => checkConnection(true));
+
+        btnConfig.addEventListener('click', () => {
+            inputGasUrl.value = getGasUrl();
+            populateVoiceSelect();
+            updateRateButtons();
+            configModal.classList.remove('hidden');
+        });
+        btnCloseConfig.addEventListener('click', () => configModal.classList.add('hidden'));
+        btnSaveConfig.addEventListener('click', () => {
+            const val = inputGasUrl.value.trim();
+            try { localStorage.setItem(URL_STORAGE_KEY, val); } catch (e) {}
+            configModal.classList.add('hidden');
+            checkConnection(true);
+        });
+
+        // Init
+        renderMessages();
+        checkConnection(false);
+    </script>
+</body>
+</html>
